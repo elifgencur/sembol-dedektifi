@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sembol Dedektifi</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Baloo+2:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mavi:#1565c0; --acik-mavi:#e3f2fd; --kirmizi:#c62828;
+  --yesil:#2e7d32; --mor:#6a1b9a; --sari:#f9a825;
+  --bg:#ecf0fb; --kart:#fff;
+  --g1:0 3px 18px rgba(21,101,192,.12);
+  --g2:0 8px 32px rgba(21,101,192,.18);
+  --f1:'Baloo 2',cursive; --f2:'Nunito',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--f2);background:var(--bg);min-height:100vh;}
+.ekran{display:none;min-height:100vh;padding:20px 14px 40px;flex-direction:column;align-items:center;animation:ac .3s ease;}
+.ekran.aktif{display:flex;}
+@keyframes ac{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* MENÜ */
+.logo-wrap{margin-top:28px;text-align:center;}
+.logo-kutu{width:100px;height:100px;background:var(--mavi);border-radius:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:var(--g2);}
+.logo-b{font-family:var(--f1);font-size:34px;font-weight:800;color:var(--mavi);line-height:1.1;}
+.logo-a{font-size:14px;color:#7986a8;margin-top:5px;font-weight:700;}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:400px;margin-top:40px;}
+.mk{background:var(--kart);border-radius:18px;padding:24px 10px 20px;text-align:center;cursor:pointer;box-shadow:var(--g1);border:2.5px solid transparent;transition:transform .15s,box-shadow .15s;}
+.mk:hover,.mk:active{transform:translateY(-4px) scale(1.03);box-shadow:var(--g2);}
+.mk.t1{border-color:var(--sari);}.mk.t2{border-color:var(--mavi);}.mk.t3{border-color:var(--mor);}
+.mk-i{font-size:38px;margin-bottom:8px;}
+.mk-y{font-family:var(--f1);font-size:13px;font-weight:700;color:#263150;}
+
+/* GERİ / BAŞLIK */
+.geri{align-self:flex-start;background:var(--kart);border:none;border-radius:12px;padding:9px 16px;font-family:var(--f2);font-size:13px;font-weight:700;color:var(--mavi);cursor:pointer;box-shadow:var(--g1);margin-bottom:16px;transition:transform .12s;}
+.geri:hover{transform:translateX(-3px);}
+.baslik{font-family:var(--f1);font-size:20px;font-weight:800;color:#1a2a5e;margin-bottom:16px;text-align:center;}
+
+/* FLASHCARD */
+.fc-kart{background:var(--kart);border-radius:24px;box-shadow:var(--g2);padding:28px 22px 24px;width:100%;max-width:370px;text-align:center;position:relative;}
+.fc-sayac{position:absolute;top:14px;right:18px;font-size:12px;font-weight:700;color:#9aa5c0;font-family:var(--f1);}
+.fc-levha{display:flex;justify-content:center;align-items:center;min-height:170px;margin-bottom:18px;}
+.fc-ad{font-family:var(--f1);font-size:20px;font-weight:800;color:#1a2a5e;margin-bottom:10px;}
+.fc-ac{font-size:13px;color:#5a6880;line-height:1.6;}
+.fc-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;}
+.nbtn{background:var(--acik-mavi);border:none;border-radius:12px;width:48px;height:48px;font-size:22px;cursor:pointer;color:var(--mavi);font-weight:900;transition:background .12s;display:flex;align-items:center;justify-content:center;}
+.nbtn:hover{background:var(--mavi);color:#fff;}
+.dots{display:flex;gap:5px;}
+.dot{width:7px;height:7px;border-radius:50%;background:#d0d9ef;transition:background .2s,transform .2s;}
+.dot.ak{background:var(--mavi);transform:scale(1.35);}
+.ilr-w{width:100%;max-width:370px;background:#dce4f5;border-radius:6px;height:5px;margin-bottom:14px;overflow:hidden;}
+.ilr-b{height:100%;background:var(--mavi);border-radius:6px;transition:width .35s;}
+
+/* ATÖLYE */
+.at-w{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;}
+.gorev-k{background:var(--mavi);color:#fff;border-radius:14px;padding:12px 16px;font-family:var(--f1);font-size:14px;font-weight:700;text-align:center;}
+.onizleme{background:var(--kart);border-radius:20px;box-shadow:var(--g1);padding:20px;display:flex;justify-content:center;align-items:center;min-height:160px;}
+.sp{background:var(--kart);border-radius:20px;box-shadow:var(--g1);padding:16px;}
+.sp-b{font-size:11px;font-weight:900;color:#9aa5c0;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.sekil-s{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.sbtn{background:#eef1fb;border:2px solid transparent;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#4a5580;transition:all .12s;font-family:var(--f2);}
+.sbtn.ak{background:var(--acik-mavi);border-color:var(--mavi);color:var(--mavi);}
+.sm-g{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;max-height:175px;overflow-y:auto;margin-bottom:12px;}
+.sm-g::-webkit-scrollbar{width:3px;}.sm-g::-webkit-scrollbar-thumb{background:#c0ccf0;border-radius:3px;}
+.smbtn{background:#eef1fb;border:2px solid transparent;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;color:#4a5580;text-align:left;transition:all .12s;font-family:var(--f2);}
+.smbtn.ak{background:var(--acik-mavi);border-color:var(--mavi);color:var(--mavi);}
+.tog-s{display:flex;align-items:center;gap:9px;margin-bottom:12px;font-size:13px;font-weight:700;color:#4a5580;cursor:pointer;user-select:none;}
+.tog{width:42px;height:22px;background:#cfd8ef;border-radius:11px;position:relative;transition:background .18s;cursor:pointer;border:none;flex-shrink:0;}
+.tog.ak{background:var(--kirmizi);}
+.tog::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.tog.ak::after{left:23px;}
+.kontrol-btn{width:100%;background:var(--yesil);color:#fff;border:none;border-radius:14px;padding:14px;font-family:var(--f1);font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(46,125,50,.3);transition:transform .12s;}
+.kontrol-btn:hover{transform:translateY(-2px);}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--kart);border-radius:16px;padding:12px 26px;box-shadow:0 6px 30px rgba(0,0,0,.15);font-family:var(--f1);font-size:15px;font-weight:700;z-index:999;transition:transform .28s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;}
+.toast.goster{transform:translateX(-50%) translateY(0);}
+.toast.evet{color:var(--yesil);border:2px solid var(--yesil);}
+.toast.hayir{color:var(--kirmizi);border:2px solid var(--kirmizi);}
+
+/* VİDEO */
+.vg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%;max-width:400px;}
+.vk{background:var(--kart);border-radius:16px;box-shadow:var(--g1);padding:20px 10px 16px;text-align:center;text-decoration:none;display:block;border:2px solid transparent;transition:transform .15s,box-shadow .15s;}
+.vk:hover{transform:translateY(-4px);box-shadow:var(--g2);border-color:var(--mor);}
+.vi{font-size:34px;margin-bottom:7px;}
+.vb{font-family:var(--f1);font-size:13px;font-weight:800;color:#1a2a5e;margin-bottom:3px;}
+.va{font-size:11px;color:#9aa5c0;font-weight:700;}
+</style>
+</head>
+<body>
+
+<div id="ekran-menu" class="ekran aktif">
+  <div class="logo-wrap">
+    <div class="logo-kutu">
+      <svg width="56" height="56" viewBox="0 0 56 56">
+        <polygon points="28,5 51,48 5,48" fill="white" opacity=".92"/>
+        <rect x="25.5" y="17" width="5" height="16" rx="2.5" fill="#1565c0"/>
+        <circle cx="28" cy="39" r="3.5" fill="#1565c0"/>
+      </svg>
+    </div>
+    <div class="logo-b">Sembol<br>Dedektifi</div>
+    <div class="logo-a">Trafik İşaretlerini Öğreniyorum</div>
+  </div>
+  <div class="menu-grid">
+    <div class="mk t1" onclick="gec('flashcard')"><div class="mk-i">🃏</div><div class="mk-y">Flashcard</div></div>
+    <div class="mk t2" onclick="gec('atolye')"   ><div class="mk-i">🔨</div><div class="mk-y">Atölye</div></div>
+    <div class="mk t3" onclick="gec('video')"    ><div class="mk-i">▶️</div><div class="mk-y">Videolar</div></div>
+  </div>
+</div>
+
+<div id="ekran-flashcard" class="ekran">
+  <button class="geri" onclick="gec('menu')">← Ana Menü</button>
+  <div class="baslik">📚 Flashcard</div>
+  <div class="ilr-w"><div class="ilr-b" id="ilr"></div></div>
+  <div class="fc-kart">
+    <div class="fc-sayac" id="fc-s"></div>
+    <div class="fc-levha" id="fc-l"></div>
+    <div class="fc-ad" id="fc-a"></div>
+    <div class="fc-ac" id="fc-c"></div>
+    <div class="fc-nav">
+      <button class="nbtn" onclick="fcGit(-1)">‹</button>
+      <div class="dots" id="dots"></div>
+      <button class="nbtn" onclick="fcGit(1)">›</button>
+    </div>
+  </div>
+</div>
+
+<div id="ekran-atolye" class="ekran">
+  <button class="geri" onclick="gec('menu')">← Ana Menü</button>
+  <div class="baslik">🔨 Atölye</div>
+  <div class="at-w">
+    <div class="gorev-k" id="gorev-t"></div>
+    <div class="onizleme" id="onizleme"><span style="color:#aab;font-style:italic;font-size:13px">Önce bir şekil seç!</span></div>
+    <div class="sp">
+      <div class="sp-b">Şekil</div>
+      <div class="sekil-s">
+        <button class="sbtn" data-v="ucgen"    onclick="sekilSec(this)">▲ Üçgen</button>
+        <button class="sbtn" data-v="daire"    onclick="sekilSec(this)">● Daire</button>
+        <button class="sbtn" data-v="kare"     onclick="sekilSec(this)">■ Kare</button>
+        <button class="sbtn" data-v="sekizgen" onclick="sekilSec(this)">⬡ Sekizgen</button>
+      </div>
+      <div class="sp-b">Sembol</div>
+      <div class="sm-g" id="sm-g"></div>
+      <div class="tog-s" onclick="cizgiToggle()">
+        <button class="tog" id="tog"></button>
+        Kırmızı Yasak Çizgisi
+      </div>
+      <button class="kontrol-btn" onclick="kontrol()">✔ KONTROL ET</button>
+    </div>
+  </div>
+</div>
+
+<div id="ekran-video" class="ekran">
+  <button class="geri" onclick="gec('menu')">← Ana Menü</button>
+  <div class="baslik">▶ Videolar</div>
+  <div class="vg" id="vg"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── VERİ ──────────────────────────────────────────
+   sekil: ucgen / daire / kare / sekizgen
+   zemin: hangi arka plan rengi (pdf'ten)
+   sembol: sembol kodu
+   cizgi: kırmızı yasak çizgisi var mı
+─────────────────────────────────────────────────── */
+const L = [
+  // PDF s.1 — OKUL GEÇİDİ: MAVİ KARE, beyaz üçgen içinde 2 yaya + zebra
+  {ad:"Okul Geçidi",
+   ac:"Bu bölgede bir okul olduğunu ve yola aniden çocukların çıkabileceğini bildirir. Sürücülerin hızlarını azaltmaları ve öğrencilere öncelik tanımaları gerektiğini hatırlatır.",
+   sekil:"kare", zemin:"mavi", sembol:"okulCocuk", cizgi:false},
+
+  // PDF s.1 — YAYA GEÇİDİ (uyarı): MAVİ KARE, beyaz üçgen içinde tek yaya + zebra
+  {ad:"Yaya Geçidi (Uyarı)",
+   ac:"Yayaların güvenle karşıdan karşıya geçebilmesi için ayrılmış özel alanı belirtir. Sürücülerin hızlarını azaltmaları ve yayalara ilk geçiş hakkını vermeleri gerektiğini hatırlatır.",
+   sekil:"kare", zemin:"mavi", sembol:"yayaUyari", cizgi:false},
+
+  // PDF s.2 — IŞIKLI İŞARET: KIRMIZI ÜÇGEN, trafik lambası
+  {ad:"Işıklı İşaret Cihazı",
+   ac:"Trafik akışını düzenlemek için kullanılan kırmızı, sarı ve yeşil ışıklardan oluşan cihazdır. Kırmızı 'dur', sarı 'hazırlan', yeşil 'geç' anlamına gelir.",
+   sekil:"ucgen", zemin:"beyaz", sembol:"trafiklambasi", cizgi:false},
+
+  // PDF s.2 — BİSİKLET GEÇEBİLİR: KIRMIZI ÜÇGEN, bisikletli sürücü
+  {ad:"Bisiklet Geçebilir",
+   ac:"Bu yolun bisiklet trafiğine ayrıldığını bildirir. Sürücülerin bu bölgede bisikletli sürücülere karşı daha dikkatli olmaları gerektiğini hatırlatır.",
+   sekil:"ucgen", zemin:"beyaz", sembol:"bisikletUyari", cizgi:false},
+
+  // PDF s.3 — DİKKAT: KIRMIZI ÜÇGEN, ünlem
+  {ad:"Dikkat",
+   ac:"Genel bir uyarı levhasıdır. Yolun ilerisinde sürücülerin dikkat etmesi gereken bir tehlike veya özel bir durum olduğunu belirtir.",
+   sekil:"ucgen", zemin:"beyaz", sembol:"unlem", cizgi:false},
+
+  // PDF s.3 — YOLDA ÇALIŞMA: SARI KARE / kırmızı üçgen içinde işçi
+  {ad:"Yolda Çalışma",
+   ac:"İleride yol yapım, bakım veya onarım çalışması yapıldığını bildirir. Sürücülerin hızlarını düşürmeleri ve çalışanların güvenliği için dikkatli seyretmeleri gerektiğini hatırlatır.",
+   sekil:"kare", zemin:"sari", sembol:"isci", cizgi:false},
+
+  // PDF s.4 — KAYGAN YOL: KIRMIZI ÜÇGEN, kayan araba
+  {ad:"Kaygan Yol",
+   ac:"Yol yüzeyinin kaygan olabileceğini bildirir. Özellikle yağışlı veya buzlu zeminlerde araçların yol tutuşunun zorlaşacağını hatırlatır.",
+   sekil:"ucgen", zemin:"beyaz", sembol:"kayganArac", cizgi:false},
+
+  // PDF s.4 — DUR: KIRMIZI SEKİZGEN
+  {ad:"DUR",
+   ac:"Sürücülerin trafik durumuna bakılmaksızın dur çizgisi hizasında mutlaka tam olarak durmaları gerektiğini belirtir. Trafik güvenliği için en önemli işarettir.",
+   sekil:"sekizgen", zemin:"kirmizi", sembol:"DUR", cizgi:false},
+
+  // PDF s.5 — GİRİŞİ OLMAYAN YOL: KIRMIZI DOLU DAİRE + beyaz bant
+  {ad:"Girişi Olmayan Yol",
+   ac:"Bu yola taşıt girişinin kesinlikle yasak olduğunu bildirir. Genellikle tek yönlü yolların ters giriş noktalarında kullanılır.",
+   sekil:"daire", zemin:"kirmizi", sembol:"girisYok", cizgi:false},
+
+  // PDF s.5 — TAŞIT TRAFİĞİNE KAPALI: KIRMIZI DAİRE (sadece çerçeve, içi boş)
+  {ad:"Taşıt Trafiğine Kapalı Yol",
+   ac:"Bu yola motorlu veya motorsuz hiçbir taşıtın girmesinin yasak olduğunu belirtir. Yaya bölgeleri veya araç girişine kapalı alanlarda kullanılır.",
+   sekil:"daire", zemin:"beyaz", sembol:"bos", cizgi:false},
+
+  // PDF s.8 — YAYA GİREMEZ: KIRMIZI DAİRE çerçeve + yaya + çapraz çizgi
+  {ad:"Yaya Giremez",
+   ac:"Yayaların bu bölgeye girişinin yasak olduğunu belirtir. Motorlu taşıt trafiğinin yoğun olduğu veya yayalar için tehlikeli alanlarda kullanılır.",
+   sekil:"daire", zemin:"beyaz", sembol:"yayaGiremez", cizgi:true},
+
+  // PDF s.9 — BİSİKLET GİREMEZ: KIRMIZI DAİRE çerçeve + bisiklet + çapraz çizgi
+  {ad:"Bisiklet Giremez",
+   ac:"Bisikletlerin bu yola girmesinin yasak olduğunu bildirir. Trafik akışının bisikletliler için riskli olabileceği durumlarda kullanılır.",
+   sekil:"daire", zemin:"beyaz", sembol:"bisikletGiremez", cizgi:true},
+
+  // PDF s.9 — HIZ SINIRI 50: KIRMIZI DAİRE çerçeve + 50
+  {ad:"Hız Sınırı (50)",
+   ac:"Sürücülerin bu bölgede hızlarını saatte en fazla 50 kilometre ile sınırlandırmaları gerektiğini bildirir.",
+   sekil:"daire", zemin:"beyaz", sembol:"hiz50", cizgi:false},
+
+  // PDF s.10 — SAĞA/SOLA DÖNÜLMEZ: KIRMIZI DAİRE çerçeve + ok + çapraz çizgi
+  {ad:"Sağa/Sola Dönülmez",
+   ac:"Bu kavşaktan sağa ya da sola dönüş yapmanın yasak olduğunu bildirir. Sürücülerin alternatif yolları kullanmaları gerektiğini hatırlatır.",
+   sekil:"daire", zemin:"beyaz", sembol:"donulmez", cizgi:true},
+
+  // PDF s.10 — YAYA GEÇİDİ (bilgi): KIRMIZI ÜÇGEN, yaya + zebra
+  {ad:"Yaya Geçidi (Bilgi)",
+   ac:"Yayaların güvenle karşıdan karşıya geçebilmesi için ayrılmış özel alanı belirtir. Kırmızı üçgen ile yayalar için güvenli geçiş noktasını gösterir.",
+   sekil:"ucgen", zemin:"beyaz", sembol:"yayaBilgi", cizgi:false},
+
+  // PDF s.7 — HASTANE: MAVİ KARE, H harfi
+  {ad:"Hastane",
+   ac:"Hastane yakınında olduğunuzu bildirir. Sürücülerin bu bölgede korna çalmamaları ve daha dikkatli, yavaş seyretmeleri gerektiğini hatırlatır.",
+   sekil:"kare", zemin:"mavi", sembol:"H", cizgi:false},
+
+  // PDF s.7 — DURAK: MAVİ KARE, D harfi
+  {ad:"Durak",
+   ac:"Toplu taşıma araçlarının yolcu indirme-bindirme yaptığı alanı gösterir. Sürücülerin bu alanı işgal etmemeleri gerektiğini hatırlatır.",
+   sekil:"kare", zemin:"mavi", sembol:"D", cizgi:false},
+
+  // PDF s.8 — İLK YARDIM: MAVİ KARE, kırmızı hilal + 112
+  {ad:"İlk Yardım",
+   ac:"Acil durumlarda tıbbi yardım alabileceğiniz veya ilk yardım hizmeti sunulan bir noktanın yakın olduğunu gösterir.",
+   sekil:"kare", zemin:"mavi", sembol:"ilkYardim", cizgi:false},
+
+  // PDF s.6 — ENGELLİ PARK YERİ: MAVİ KARE, büyük P + tekerlekli sandalye
+  {ad:"Engelli Park Yeri",
+   ac:"Bu park alanının sadece engelli sürücülerin kullanımına ayrıldığını belirtir. Engeli bulunmayan sürücülerin bu alanı kesinlikle işgal etmemeleri gerektiğini hatırlatır.",
+   sekil:"kare", zemin:"mavi", sembol:"engelli", cizgi:false},
+
+  // PDF s.6 — TEK YÖN: MAVİ KARE, büyük ok + TEK YÖN yazısı
+  {ad:"Tek Yön",
+   ac:"Trafiğin sadece işaretin gösterdiği yöne doğru aktığını belirtir. Sürücülerin bu yola ters yönden girmemeleri gerektiğini hatırlatan yönlendirme levhasıdır.",
+   sekil:"kare", zemin:"mavi", sembol:"tekYon", cizgi:false},
+];
+
+const SM = [
+  {k:"okulCocuk",y:"Okul Çocukları"},{k:"yayaUyari",y:"Yaya (Uyarı)"},
+  {k:"trafiklambasi",y:"Işıklı İşaret"},{k:"bisikletUyari",y:"Bisiklet (Uyarı)"},
+  {k:"unlem",y:"Ünlem (!)"},{k:"isci",y:"İşçi Figürü"},
+  {k:"kayganArac",y:"Kaygan Araç"},{k:"DUR",y:"DUR Yazısı"},
+  {k:"girisYok",y:"Giriş Yok"},{k:"bos",y:"Boş"},
+  {k:"yayaGiremez",y:"Yaya Figürü"},{k:"bisikletGiremez",y:"Bisiklet"},
+  {k:"hiz50",y:"50 Sayısı"},{k:"donulmez",y:"Yön Oku"},
+  {k:"yayaBilgi",y:"Yaya Geçidi"},{k:"H",y:"H Harfi"},
+  {k:"D",y:"D Harfi"},{k:"ilkYardim",y:"Kırmızı Hilal"},
+  {k:"engelli",y:"P + Engelli"},{k:"tekYon",y:"Yukarı Ok"},
+];
+
+const VI = ["w3tBck0ipes","Kq8DW2_4MUo","0rkZPT5c7Ug","FPiXwYEK-nc","Xq6PoCkYgJk","ZXZnW9IgX-A","QSlpGpRbIJ4","18BQ8XTQB34","aI8tyqrjs9o","3SvBUK8qLkQ"];
+
+/* ══════════════════════════════════════════
+   SVG ÜRETİCİ
+   zemin: mavi / sari / kirmizi / beyaz
+══════════════════════════════════════════ */
+function svg(sekil, zemin, sembol, cizgi, boyut) {
+  boyut = boyut || 155;
+  return `<svg width="${boyut}" height="${boyut}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>${cpDef(sekil, cizgi)}</defs>
+    ${bg(sekil, zemin)}
+    ${sym(sembol, sekil, zemin)}
+    ${cizgi ? cizgiSVG(sekil) : ''}
+  </svg>`;
+}
+
+function cpDef(sekil, cizgi) {
+  if (!cizgi) return '';
+  if (sekil === 'daire') return `<clipPath id="cp"><circle cx="100" cy="100" r="80"/></clipPath>`;
+  return '';
+}
+
+/* ── ARKA PLAN ── */
+function bg(s, z) {
+  // Renk haritası
+  const C = {mavi:'#1565c0', sari:'#f9a825', kirmizi:'#c62828', beyaz:'white'};
+  const renk = C[z] || 'white';
+
+  if (s === 'ucgen') {
+    // PDF: kırmızı üçgen dış, beyaz üçgen iç (beyaz zemin)
+    // Sari zemin: sarı kare içinde kırmızı üçgen (yolda çalışma) — ama biz ucgen olarak kodladık
+    return `
+      <polygon points="100,10 193,174 7,174" fill="#c62828"/>
+      <polygon points="100,28 175,166 25,166" fill="${renk}"/>`;
+  }
+  if (s === 'daire') {
+    if (z === 'kirmizi') {
+      // GİRİŞ YOK: tamamen dolu kırmızı daire
+      return `<circle cx="100" cy="100" r="92" fill="#c62828"/>`;
+    }
+    // Diğer daireler: beyaz zemin + kırmızı çerçeve
+    return `
+      <circle cx="100" cy="100" r="92" fill="white"/>
+      <circle cx="100" cy="100" r="92" fill="none" stroke="#c62828" stroke-width="17"/>`;
+  }
+  if (s === 'kare') {
+    // Mavi veya sarı zemin kare
+    return `
+      <rect x="6" y="6" width="188" height="188" rx="18" fill="${renk}"/>
+      <rect x="15" y="15" width="170" height="170" rx="12" fill="none" stroke="${z === 'sari' ? '#1a1a1a' : 'white'}" stroke-width="5"/>`;
+  }
+  if (s === 'sekizgen') {
+    // DUR: kırmızı sekizgen
+    return `
+      <polygon points="60,8 140,8 192,60 192,140 140,192 60,192 8,140 8,60" fill="#c62828"/>
+      <polygon points="66,17 134,17 183,66 183,134 134,183 66,183 17,134 17,66" fill="none" stroke="white" stroke-width="5"/>`;
+  }
+  return '';
+}
+
+/* ── YASAK ÇİZGİSİ ── */
+function cizgiSVG(sekil) {
+  if (sekil === 'daire')
+    return `<line x1="22" y1="22" x2="178" y2="178" stroke="#c62828" stroke-width="19" stroke-linecap="round" clip-path="url(#cp)"/>`;
+  return '';
+}
+
+/* ── SEMBOLLER ──────────────────────────────────
+   Her sembol PDF'teki görüntüye birebir bakılarak çizildi.
+──────────────────────────────────────────────── */
+function sym(s, sekil, zemin) {
+  // Üçgen içi semboller aşağı kayar
+  const D = sekil === 'ucgen' ? 14 : 0;
+  const cx = 100, cy = 100 + D;
+
+  // Kare içindeyse üçgenin iç rengi
+  const iceRenk = (zemin === 'mavi' || zemin === 'sari') ? 'white' : '#1a1a1a';
+
+  switch(s) {
+
+    /* ── OKUL GEÇİDİ ──
+       PDF: Mavi kare içinde beyaz üçgen, üçgen içinde büyük yaya+çocuk, altta zebra  */
+    case 'okulCocuk': return `
+      <!-- Beyaz üçgen (kare içinde) -->
+      <polygon points="100,26 168,154 32,154" fill="white"/>
+      <!-- Zebra şeritleri -->
+      <rect x="40" y="143" width="120" height="8" rx="2" fill="#1a1a1a"/>
+      <rect x="46" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <rect x="65" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <rect x="84" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <rect x="103" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <rect x="122" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <rect x="141" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <!-- Büyük yaya -->
+      <circle cx="76" cy="60" r="9" fill="#1a1a1a"/>
+      <line x1="76" y1="69" x2="76" y2="108" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <line x1="76" y1="80" x2="58" y2="96" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <line x1="76" y1="80" x2="93" y2="94" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <line x1="76" y1="108" x2="62" y2="132" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <line x1="76" y1="108" x2="88" y2="131" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <!-- Küçük çocuk (çantalı) -->
+      <circle cx="118" cy="65" r="7.5" fill="#1a1a1a"/>
+      <line x1="118" y1="73" x2="118" y2="106" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <line x1="118" y1="82" x2="102" y2="95" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <line x1="118" y1="82" x2="130" y2="91" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <line x1="118" y1="106" x2="107" y2="131" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <line x1="118" y1="106" x2="128" y2="130" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <!-- Çanta -->
+      <rect x="126" y="78" width="12" height="14" rx="3" fill="#1a1a1a"/>`;
+
+    /* ── YAYA UYARI ──
+       PDF: Mavi kare içinde beyaz üçgen, tek yaya + zebra  */
+    case 'yayaUyari': return `
+      <!-- Beyaz üçgen (kare içinde) -->
+      <polygon points="100,26 168,154 32,154" fill="white"/>
+      <!-- Zebra -->
+      <rect x="40" y="143" width="120" height="8" rx="2" fill="#1a1a1a"/>
+      <rect x="46" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <rect x="65" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <rect x="84" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <rect x="103" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <rect x="122" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <rect x="141" y="133" width="11" height="11" fill="#1a1a1a"/>
+      <!-- Yaya -->
+      <circle cx="100" cy="62" r="10" fill="#1a1a1a"/>
+      <line x1="100" y1="72" x2="100" y2="112" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+      <line x1="100" y1="84" x2="81" y2="100" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <line x1="100" y1="84" x2="118" y2="99" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <line x1="100" y1="112" x2="85" y2="133" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+      <line x1="100" y1="112" x2="114" y2="132" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>`;
+
+    /* ── IŞIKLI İŞARET — kırmızı üçgen, 3 renkli lamba */
+    case 'trafiklambasi': return `
+      <rect x="78" y="${cy-54}" width="44" height="90" rx="12" fill="#111"/>
+      <circle cx="${cx}" cy="${cy-34}" r="13" fill="#c62828"/>
+      <circle cx="${cx}" cy="${cy-7}" r="13" fill="#f9a825"/>
+      <circle cx="${cx}" cy="${cy+20}" r="13" fill="#2e7d32"/>`;
+
+    /* ── BİSİKLET GEÇEBİLİR — kırmızı üçgen, sürücülü bisiklet */
+    case 'bisikletUyari': return `
+      <circle cx="65" cy="${cy+22}" r="23" fill="none" stroke="#1a1a1a" stroke-width="7"/>
+      <circle cx="135" cy="${cy+22}" r="23" fill="none" stroke="#1a1a1a" stroke-width="7"/>
+      <line x1="65" y1="${cy+22}" x2="100" y2="${cy-10}" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <line x1="135" y1="${cy+22}" x2="100" y2="${cy-10}" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <line x1="100" y1="${cy-10}" x2="82" y2="${cy+22}" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <line x1="82" y1="${cy+22}" x2="135" y2="${cy+22}" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <line x1="96" y1="${cy-10}" x2="118" y2="${cy-15}" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <line x1="116" y1="${cy-15}" x2="123" y2="${cy-2}" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="103" cy="${cy-30}" r="9" fill="#1a1a1a"/>`;
+
+    /* ── ÜNLEM — kırmızı üçgen, büyük siyah ünlem */
+    case 'unlem': return `
+      <rect x="91" y="${cy-52}" width="18" height="62" rx="8" fill="#1a1a1a"/>
+      <circle cx="${cx}" cy="${cy+26}" r="11" fill="#1a1a1a"/>`;
+
+    /* ── İŞÇİ ──
+       PDF: Sarı kare + kırmızı üçgen içinde eğilmiş işçi + kürek + toprak yığını */
+    case 'isci': return `
+      <!-- Sarı zemin içinde kırmızı üçgen -->
+      <polygon points="100,32 172,156 28,156" fill="#c62828"/>
+      <polygon points="100,48 158,148 42,148" fill="${zemin === 'sari' ? '#f9a825' : 'white'}"/>
+      <!-- Toprak yığını -->
+      <ellipse cx="116" cy="136" rx="20" ry="7" fill="#1a1a1a"/>
+      <!-- Kürek -->
+      <line x1="132" y1="136" x2="116" y2="90" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="114" cy="86" rx="10" ry="5" fill="#1a1a1a"/>
+      <!-- Adam (eğilmiş) -->
+      <circle cx="78" cy="78" r="10" fill="#1a1a1a"/>
+      <line x1="78" y1="88" x2="78" y2="118" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <line x1="78" y1="98" x2="98" y2="110" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <line x1="78" y1="98" x2="64" y2="106" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <line x1="78" y1="118" x2="64" y2="140" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <line x1="78" y1="118" x2="90" y2="136" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>`;
+
+    /* ── KAYGAN ARAÇ — kırmızı üçgen, araba + kıvrık izler */
+    case 'kayganArac': return `
+      <!-- Araba -->
+      <rect x="44" y="${cy-30}" width="100" height="44" rx="8" fill="#1a1a1a"/>
+      <rect x="58" y="${cy-46}" width="66" height="24" rx="6" fill="#1a1a1a"/>
+      <rect x="60" y="${cy-40}" width="26" height="16" rx="2" fill="#555"/>
+      <rect x="92" y="${cy-40}" width="26" height="16" rx="2" fill="#555"/>
+      <!-- Tekerlekler -->
+      <circle cx="70" cy="${cy+20}" r="16" fill="#1a1a1a"/>
+      <circle cx="70" cy="${cy+20}" r="7" fill="#666"/>
+      <circle cx="130" cy="${cy+20}" r="16" fill="#1a1a1a"/>
+      <circle cx="130" cy="${cy+20}" r="7" fill="#666"/>
+      <!-- Kıvrık izler -->
+      <path d="M46,${cy+44} Q36,${cy+56} 48,${cy+68} Q60,${cy+80} 48,${cy+90}" stroke="#1a1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M94,${cy+44} Q84,${cy+56} 96,${cy+68} Q108,${cy+80} 96,${cy+90}" stroke="#1a1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+
+    /* ── DUR — kırmızı sekizgen, beyaz DUR */
+    case 'DUR': return `
+      <text x="100" y="122" font-size="60" font-weight="900" text-anchor="middle" fill="white"
+        font-family="Arial Black,Impact,sans-serif" letter-spacing="2">DUR</text>`;
+
+    /* ── GİRİŞ YOK — dolu kırmızı daire, ortada yatay beyaz bant */
+    case 'girisYok': return `
+      <rect x="22" y="84" width="156" height="32" rx="5" fill="white"/>`;
+
+    /* ── BOŞ (taşıta kapalı = sadece daire çerçevesi) */
+    case 'bos': return ``;
+
+    /* ── YAYA GİREMEZ — daire + yaya figürü */
+    case 'yayaGiremez': return `
+      <circle cx="100" cy="56" r="14" fill="#1a1a1a"/>
+      <line x1="100" y1="70" x2="100" y2="122" stroke="#1a1a1a" stroke-width="11" stroke-linecap="round"/>
+      <line x1="100" y1="86" x2="79" y2="107" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+      <line x1="100" y1="86" x2="121" y2="107" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+      <line x1="100" y1="122" x2="83" y2="155" stroke="#1a1a1a" stroke-width="11" stroke-linecap="round"/>
+      <line x1="100" y1="122" x2="117" y2="155" stroke="#1a1a1a" stroke-width="11" stroke-linecap="round"/>`;
+
+    /* ── BİSİKLET GİREMEZ — daire + bisiklet (yasak çizgisi ayrıca) */
+    case 'bisikletGiremez': return `
+      <circle cx="62" cy="118" r="28" fill="none" stroke="#1a1a1a" stroke-width="8"/>
+      <circle cx="138" cy="118" r="28" fill="none" stroke="#1a1a1a" stroke-width="8"/>
+      <line x1="62" y1="118" x2="100" y2="82" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+      <line x1="138" y1="118" x2="100" y2="82" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+      <line x1="100" y1="82" x2="80" y2="118" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+      <line x1="80" y1="118" x2="138" y2="118" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <line x1="90" y1="82" x2="115" y2="76" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
+      <line x1="113" y1="76" x2="121" y2="92" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="102" cy="64" r="12" fill="#1a1a1a"/>`;
+
+    /* ── HIZ 50 */
+    case 'hiz50': return `
+      <text x="100" y="122" font-size="80" font-weight="900" text-anchor="middle" fill="#1a1a1a"
+        font-family="Arial Black,Impact,sans-serif">50</text>`;
+
+    /* ── DÖNÜLMEZ — daire + ok (yasak çizgisi ayrıca) */
+    case 'donulmez': return `
+      <path d="M62,108 L62,72 Q62,50 100,50 Q138,50 138,80 L138,100"
+        fill="none" stroke="#1a1a1a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="138,118 122,90 154,90" fill="#1a1a1a"/>`;
+
+    /* ── YAYA BİLGİ ──
+       PDF: Kırmızı üçgen içinde yaya + zebra (aynı yayaUyari ama kırmızı üçgen)  */
+    case 'yayaBilgi': return `
+      <!-- Zebra -->
+      <rect x="38" y="150" width="124" height="9" rx="2" fill="#1a1a1a"/>
+      <rect x="44" y="139" width="12" height="12" fill="#1a1a1a"/>
+      <rect x="63" y="139" width="12" height="12" fill="#1a1a1a"/>
+      <rect x="82" y="139" width="12" height="12" fill="#1a1a1a"/>
+      <rect x="101" y="139" width="12" height="12" fill="#1a1a1a"/>
+      <rect x="120" y="139" width="12" height="12" fill="#1a1a1a"/>
+      <rect x="139" y="139" width="12" height="12" fill="#1a1a1a"/>
+      <!-- Yaya -->
+      <circle cx="${cx}" cy="${cy-44}" r="11" fill="#1a1a1a"/>
+      <line x1="${cx}" y1="${cy-32}" x2="${cx}" y2="${cy+10}" stroke="#1a1a1a" stroke-width="9" stroke-linecap="round"/>
+      <line x1="${cx}" y1="${cy-17}" x2="${cx-19}" y2="${cy-1}" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+      <line x1="${cx}" y1="${cy-17}" x2="${cx+19}" y2="${cy-3}" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+      <line x1="${cx}" y1="${cy+10}" x2="${cx-15}" y2="${cy+38}" stroke="#1a1a1a" stroke-width="9" stroke-linecap="round"/>
+      <line x1="${cx}" y1="${cy+10}" x2="${cx+15}" y2="${cy+38}" stroke="#1a1a1a" stroke-width="9" stroke-linecap="round"/>`;
+
+    /* ── H — Hastane, mavi kare beyaz H */
+    case 'H': return `
+      <text x="100" y="132" font-size="114" font-weight="900" text-anchor="middle" fill="white"
+        font-family="Arial Black,Impact,sans-serif">H</text>`;
+
+    /* ── D — Durak, mavi kare siyah D */
+    case 'D': return `
+      <text x="100" y="132" font-size="114" font-weight="900" text-anchor="middle" fill="#1a1a1a"
+        font-family="Arial Black,Impact,sans-serif">D</text>`;
+
+    /* ── İLK YARDIM ──
+       PDF: Mavi kare, üstte kırmızı hilal (ay), altta beyaz bant içinde 📞 112  */
+    case 'ilkYardim': return `
+      <!-- Kırmızı hilal: büyük kırmızı daire - üstüne mavi daire -->
+      <circle cx="108" cy="70" r="44" fill="#c62828"/>
+      <circle cx="90" cy="55" r="38" fill="#1565c0"/>
+      <!-- Alt beyaz bant -->
+      <rect x="12" y="122" width="176" height="58" rx="8" fill="white"/>
+      <line x1="12" y1="129" x2="188" y2="129" stroke="#ccc" stroke-width="1.5"/>
+      <!-- Telefon -->
+      <path d="M36,148 Q32,136 41,129 L50,136 Q48,142 53,147 L46,156 Q37,160 36,148Z" fill="#333"/>
+      <!-- 112 -->
+      <text x="122" y="163" font-size="30" font-weight="900" text-anchor="middle" fill="#1a1a1a"
+        font-family="Arial Black,Impact,sans-serif">112</text>`;
+
+    /* ── ENGELLİ ──
+       PDF: Mavi kare, büyük beyaz P solda, sağ altta tekerlekli sandalye  */
+    case 'engelli': return `
+      <text x="72" y="128" font-size="108" font-weight="900" text-anchor="middle" fill="white"
+        font-family="Arial Black,Impact,sans-serif">P</text>
+      <!-- Tekerlekli sandalye (sağ alt) -->
+      <circle cx="156" cy="66" r="10" fill="white"/>
+      <line x1="156" y1="76" x2="156" y2="102" stroke="white" stroke-width="6" stroke-linecap="round"/>
+      <line x1="156" y1="87" x2="138" y2="100" stroke="white" stroke-width="5" stroke-linecap="round"/>
+      <line x1="138" y1="100" x2="138" y2="124" stroke="white" stroke-width="5" stroke-linecap="round"/>
+      <line x1="138" y1="124" x2="163" y2="124" stroke="white" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="143" cy="133" r="9" fill="none" stroke="white" stroke-width="4"/>
+      <circle cx="161" cy="133" r="9" fill="none" stroke="white" stroke-width="4"/>`;
+
+    /* ── TEK YÖN ──
+       PDF: Mavi kare, büyük beyaz yukarı ok, altta beyaz kutucukta "TEK YÖN"  */
+    case 'tekYon': return `
+      <polygon points="100,18 150,80 124,80 124,136 76,136 76,80 50,80" fill="white"/>
+      <rect x="16" y="148" width="168" height="40" rx="6" fill="white"/>
+      <text x="100" y="176" font-size="22" font-weight="900" text-anchor="middle" fill="#1565c0"
+        font-family="Arial Black,Impact,sans-serif">TEK YÖN</text>`;
+
+    default: return '';
+  }
+}
+
+/* ══════════════════════════════════════
+   DURUM
+══════════════════════════════════════ */
+let fcI=0, gorevI=0, sS='', sSm='', sC=false, toastT=null;
+
+function gec(h) {
+  document.querySelectorAll('.ekran').forEach(e=>e.classList.remove('aktif'));
+  document.getElementById('ekran-'+h).classList.add('aktif');
+  window.scrollTo(0,0);
+  if(h==='flashcard') fcBaslat();
+  if(h==='atolye')    atBaslat();
+  if(h==='video')     viBaslat();
+}
+
+/* ── FLASHCARD ── */
+function fcBaslat(){fcI=0;dotsYap();fcGos();}
+function dotsYap(){
+  const w=document.getElementById('dots');w.innerHTML='';
+  for(let i=0;i<Math.min(L.length,7);i++){const d=document.createElement('div');d.className='dot';w.appendChild(d);}
+}
+function fcGit(y){fcI=(fcI+y+L.length)%L.length;fcGos();}
+function fcGos(){
+  const l=L[fcI];
+  document.getElementById('fc-s').textContent=`${fcI+1} / ${L.length}`;
+  document.getElementById('fc-a').textContent=l.ad;
+  document.getElementById('fc-c').textContent=l.ac;
+  document.getElementById('fc-l').innerHTML=svg(l.sekil,l.zemin,l.sembol,l.cizgi,155);
+  document.getElementById('ilr').style.width=((fcI+1)/L.length*100)+'%';
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    const g=Math.floor(fcI/7)*7; d.classList.toggle('ak',g+i===fcI);
+  });
+}
+
+/* ── ATÖLYE ── */
+function atBaslat(){
+  sS='';sSm='';sC=false;
+  document.getElementById('tog').classList.remove('ak');
+  document.querySelectorAll('.sbtn,.smbtn').forEach(b=>b.classList.remove('ak'));
+  smGridYap();
+  document.getElementById('gorev-t').textContent=`🎯 GÖREV: ${L[gorevI].ad}`;
+  onizGun();
+}
+function smGridYap(){
+  const g=document.getElementById('sm-g');g.innerHTML='';
+  SM.forEach(s=>{
+    const b=document.createElement('button');
+    b.className='smbtn';b.dataset.v=s.k;b.textContent=s.y;
+    b.onclick=()=>smSec(b);g.appendChild(b);
+  });
+}
+function sekilSec(btn){
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('ak'));
+  btn.classList.add('ak');sS=btn.dataset.v;onizGun();
+}
+function smSec(btn){
+  document.querySelectorAll('.smbtn').forEach(b=>b.classList.remove('ak'));
+  btn.classList.add('ak');sSm=btn.dataset.v;onizGun();
+}
+function cizgiToggle(){
+  sC=!sC;document.getElementById('tog').classList.toggle('ak',sC);onizGun();
+}
+function onizGun(){
+  const el=document.getElementById('onizleme');
+  if(!sS){el.innerHTML='<span style="color:#aab;font-style:italic;font-size:13px">Önce bir şekil seç!</span>';return;}
+  // Önizleme için zemin tahmin et
+  let z='beyaz';
+  if(sS==='kare') z='mavi';
+  if(sS==='sekizgen') z='kirmizi';
+  el.innerHTML=svg(sS,z,sSm||'bos',sC,155);
+}
+function kontrol(){
+  const h=L[gorevI];
+  if(sS===h.sekil && sSm===h.sembol && sC===h.cizgi){
+    toast('🎉 Harika! Çok doğru bir işaret!',true);
+    setTimeout(()=>{gorevI=(gorevI+1)%L.length;atBaslat();},2200);
+  } else {
+    toast('🔍 Hımm, parçalar pek uymadı. Tekrar dene!',false);
+  }
+}
+
+/* ── VİDEO ── */
+function viBaslat(){
+  const g=document.getElementById('vg');g.innerHTML='';
+  VI.forEach((id,i)=>{
+    const a=document.createElement('a');
+    a.className='vk';a.href=`https://www.youtube.com/watch?v=${id}`;
+    a.target='_blank';a.rel='noopener noreferrer';
+    a.innerHTML=`<div class="vi">▶️</div><div class="vb">Video ${i+1}</div><div class="va">YouTube'da izle</div>`;
+    g.appendChild(a);
+  });
+}
+
+/* ── TOAST ── */
+function toast(m,e){
+  const el=document.getElementById('toast');
+  el.textContent=m;el.className='toast '+(e?'evet':'hayir')+' goster';
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('goster'),2600);
+}
+</script>
+</body>
+</html>
